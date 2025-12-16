@@ -10,9 +10,8 @@ export function initWrapper() {
     }
 
     libWrapper.register('babele', 'CONFIG.DatabaseBackend._getDocuments', async function (wrapped, ...args) {
-        const result = await wrapped(...args);
         if(!game.babele) {
-            return result;
+            return wrapped(...args);
         }
 
         if(!game.babele.initialized) {
@@ -20,17 +19,31 @@ export function initWrapper() {
         }
 
         const documentClass = args[0], query = args[1].query, options = args[1].options, index = args[1].index, pack = args[1].pack, user = args[2];
-        if(!pack || !result || !game.babele.isTranslated(pack)) {
+        const isIndex = index ?? options?.index;
+        const onDemand = !game.babele.isFullMode();
+        if (onDemand && pack && !isIndex) {
+            await game.babele.ensurePackTranslationsLoaded(pack);
+        }
+
+        const result = await wrapped(...args);
+        if(!pack || !result) {
             return result;
         }
 
-        if(index ?? options?.index) {
-            return game.babele.translateIndex(result, pack);
-        } else {
-            return result.map(data => {
-                return new documentClass(game.babele.translate(pack, data.toObject()), {pack});
-            });
+        if(isIndex) {
+            if (game.babele.isTranslated(pack)) {
+                return game.babele.translateIndex(result, pack);
+            }
+            return game.babele.translateIndexTitles(result, pack);
         }
+
+        if (!game.babele.isTranslated(pack)) {
+            return result;
+        }
+
+        return result.map(data => {
+            return new documentClass(game.babele.translate(pack, data.toObject()), {pack});
+        });
     }, 'WRAPPER');
 
     /**

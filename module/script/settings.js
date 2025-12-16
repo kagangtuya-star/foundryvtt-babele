@@ -1,6 +1,20 @@
 
 export function registerModuleSettings() {
 
+    game.settings.register('babele', 'loadingMode', {
+        name: game.i18n.localize("BABELE.LoadingModeTitle"),
+        hint: game.i18n.localize("BABELE.LoadingModeHint"),
+        type: String,
+        scope: 'world',
+        config: true,
+        choices: {
+            full: game.i18n.localize("BABELE.LoadingModeFull"),
+            ondemand: game.i18n.localize("BABELE.LoadingModeOnDemand")
+        },
+        default: 'ondemand',
+        onChange: () => window.location.reload()
+    });
+
     game.settings.register('babele', 'directory', {
         name: game.i18n.localize("BABELE.TranslationDirTitle"),
         hint: game.i18n.localize("BABELE.TranslationDirHint"),
@@ -51,6 +65,20 @@ export function registerModuleSettings() {
     game.settings.register('babele', 'mappingFiles', {
         type: Array,
         default: [],
+        scope: 'world',
+        config: false
+    });
+
+    game.settings.register('babele', 'labels', {
+        type: Object,
+        default: {},
+        scope: 'world',
+        config: false
+    });
+
+    game.settings.register('babele', 'titleIndex', {
+        type: Object,
+        default: {},
         scope: 'world',
         config: false
     });

@@ -27,7 +27,7 @@ export class Converters {
             const dynamicMapping = new CompendiumMapping(
                 entityType,
                 customMapping,
-                game.babele.packs.find(pack => pack.translated)
+                tc
             );
 
             return Converters._fromPack(entities, translations, dynamicMapping);
