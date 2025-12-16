@@ -9,6 +9,15 @@ Babele accomplishes this task by obtaining translation from configuration files 
 ## Documentation
 Make sure to read the complete documentation available at the following [link](https://gitlab.com/riccisi/foundryvtt-babele/-/wikis/Docs)
 
+## Optional lightweight indexes (labels.json / titles.json)
+If a translations directory contains `labels.json` and/or `titles.json`, Babele can translate Compendium pack labels and entry titles using these lightweight indexes without loading full translation entries at world startup.
+
+To generate them from existing translation files:
+- `node tools/generate-light-index.mjs --input <your-lang-folder>`
+- Optional: `--deep` to also index nested `name` fields inside entries.
+
+In Foundry, set `Translation loading mode` to `On-demand (fast startup)` to use these lightweight indexes.
+
 ## Example
 As a reference, see the Italian translation of the dnd5e compendium present in the IT translation module:
 [https://gitlab.com/riccisi/foundryvtt-dnd5e-lang-it-it](https://gitlab.com/riccisi/foundryvtt-dnd5e-lang-it-it)
