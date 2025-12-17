@@ -1,0 +1,46 @@
+name: Sync from GitLab
+
+permissions:
+  contents: write  # 赋予 Actions 推送代码的权限
+
+on:
+  schedule:
+    # 每天北京时间早上 8:00 运行 (UTC 0:00)
+    - cron: '0 0 * * *'
+  workflow_dispatch: # 允许你手动点击按钮触发，方便测试
+
+jobs:
+  sync_latest_from_gitlab:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout target repo
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0 # 必须拉取所有历史，否则无法合并
+
+      - name: Configure Git
+        run: |
+          git config --global user.name 'GitHub Actions'
+          git config --global user.email 'actions@github.com'
+
+      - name: Add GitLab Remote
+        # 这里的地址是你之前提供的 GitLab 仓库地址
+        run: git remote add upstream https://gitlab.com/riccisi/foundryvtt-babele.git
+
+      - name: Fetch from GitLab
+        run: git fetch upstream
+
+      - name: Sync to a separate branch (Recommended)
+        # 1. 切换到一个专门用来同步的分支，比如叫 upstream-dist
+        # 2. 如果没有这个分支会自动创建
+        # 3. 强制把 GitLab 的 master 覆盖到这个分支
+        run: |
+          git checkout -B upstream-dist upstream/master
+          git push -f origin upstream-dist
+
+      # --- 备选方案：如果你非要直接合并到自己的 master (容易冲突，不建议) ---
+      # 只有当你确信没有冲突时才用下面这几行代替上面的 "Sync to a separate branch"
+      # run: |
+      #   git checkout master
+      #   git merge upstream/master
+      #   git push origin master
